@@ -18,7 +18,7 @@
 <link rel="preload" href="assets/fonts/poppins-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/poppins-semibold.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add('js');</script>
-<link rel="stylesheet" href="assets/css/site.css?v=2">
+<link rel="stylesheet" href="assets/css/site.css?v=3">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -54,8 +54,10 @@
   </div>
 </section>
 
-<!-- Project list. To add a project, copy one <tr> and change its data-cat
-     (architecture, interior or concepts). The filter counts update themselves. -->
+<!-- Project list. To add a project, copy one <article> and change its
+     id, data-cat (architecture, interior or concepts) and photo file names.
+     Photos go in assets/img/projects/ named <id>-1.jpg, <id>-2.jpg, <id>-3.jpg;
+     each appears automatically once the file is there. -->
 <section class="section" style="padding-top:0">
   <div class="wrap">
     <div class="filters" role="group" aria-label="Filter projects by type">
@@ -64,77 +66,161 @@
       <button class="filter" type="button" data-filter="interior" aria-pressed="false">Interior <span class="count">2</span></button>
       <button class="filter" type="button" data-filter="concepts" aria-pressed="false">Concepts <span class="count">1</span></button>
     </div>
-    <table class="projects">
-      <caption class="sr-only">Projects by the studio, newest first</caption>
-      <thead>
-        <tr><th scope="col">Project</th><th scope="col">Type</th><th scope="col">Year</th><th scope="col">Area</th><th scope="col">Status</th></tr>
-      </thead>
-      <tbody>
-        <tr data-cat="architecture">
-          <td><span class="p-name">The Choupane Residence</span><span class="p-loc">Thane</span></td>
-          <td data-label="Type">Residential</td>
-          <td class="num" data-label="Year">2024</td>
-          <td class="num" data-label="Area">2,400 sq ft</td>
-          <td data-label="Status"><span class="status status--done">Completed</span></td>
-        </tr>
-        <tr data-cat="interior">
-          <td><span class="p-name">Panvel Apartment Interiors</span><span class="p-loc">Navi Mumbai</span></td>
-          <td data-label="Type">Interior fit-out</td>
-          <td class="num" data-label="Year">2024</td>
-          <td class="num" data-label="Area">1,150 sq ft</td>
-          <td data-label="Status"><span class="status status--done">Completed</span></td>
-        </tr>
-        <tr data-cat="interior">
-          <td><span class="p-name">Wagle Estate Office Fit-out</span><span class="p-loc">Thane</span></td>
-          <td data-label="Type">Interior fit-out</td>
-          <td class="num" data-label="Year">2024</td>
-          <td class="num" data-label="Area">2,000 sq ft</td>
-          <td data-label="Status"><span class="status status--done">Completed</span></td>
-        </tr>
-        <tr data-cat="architecture">
-          <td><span class="p-name">Community Resource Centre</span><span class="p-loc">Thane Municipal Corporation</span></td>
-          <td data-label="Type">Institutional</td>
-          <td class="num" data-label="Year">2023</td>
-          <td class="num" data-label="Area">8,600 sq ft</td>
-          <td data-label="Status"><span class="status status--building">Under construction</span></td>
-        </tr>
-        <tr data-cat="architecture">
-          <td><span class="p-name">Ghodbunder Road Showroom</span><span class="p-loc">Thane</span></td>
-          <td data-label="Type">Commercial</td>
-          <td class="num" data-label="Year">2023</td>
-          <td class="num" data-label="Area">3,200 sq ft</td>
-          <td data-label="Status"><span class="status status--done">Completed</span></td>
-        </tr>
-        <tr data-cat="concepts">
-          <td><span class="p-name">MHADA Housing Cluster</span><span class="p-loc">Mumbai Metropolitan Region</span></td>
-          <td data-label="Type">Institutional</td>
-          <td class="num" data-label="Year">2023</td>
-          <td class="num" data-label="Area">&ndash;</td>
-          <td data-label="Status"><span class="status status--study">Design study</span></td>
-        </tr>
-        <tr data-cat="architecture">
-          <td><span class="p-name">Hiranandani Estate Bungalow</span><span class="p-loc">Thane</span></td>
-          <td data-label="Type">Residential</td>
-          <td class="num" data-label="Year">2022</td>
-          <td class="num" data-label="Area">4,800 sq ft</td>
-          <td data-label="Status"><span class="status status--done">Completed</span></td>
-        </tr>
-        <tr data-cat="architecture">
-          <td><span class="p-name">Kalyan Retail Complex</span><span class="p-loc">Kalyan</span></td>
-          <td data-label="Type">Commercial</td>
-          <td class="num" data-label="Year">2022</td>
-          <td class="num" data-label="Area">12,400 sq ft</td>
-          <td data-label="Status"><span class="status status--done">Completed</span></td>
-        </tr>
-        <tr data-cat="architecture">
-          <td><span class="p-name">Ghodbunder Weekend Home</span><span class="p-loc">Thane</span></td>
-          <td data-label="Type">Residential</td>
-          <td class="num" data-label="Year">2021</td>
-          <td class="num" data-label="Area">1,900 sq ft</td>
-          <td data-label="Status"><span class="status status--done">Completed</span></td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="project-list">
+      <article class="project" data-cat="architecture" id="choupane-residence">
+        <div class="project__meta">
+          <h2 class="p-name">The Choupane Residence</h2>
+          <p class="p-loc">Thane</p>
+          <dl class="specs">
+            <div><dt>Type</dt><dd>Residential</dd></div>
+            <div><dt>Year</dt><dd>2024</dd></div>
+            <div><dt>Area</dt><dd>2,400 sq ft</dd></div>
+            <div><dt>Status</dt><dd><span class="status status--done">Completed</span></dd></div>
+          </dl>
+        </div>
+        <div class="project__media" data-gallery="The Choupane Residence">
+          <button class="slot shot shot--main" type="button" disabled aria-label="View larger: The Choupane Residence, photo 1"><img src="assets/img/projects/choupane-residence-1.jpg" alt="The Choupane Residence, photo 1" loading="lazy"><span class="slot-label" aria-hidden="true">choupane-residence-1.jpg</span></button>
+          <button class="slot shot" type="button" disabled aria-label="View larger: The Choupane Residence, photo 2"><img src="assets/img/projects/choupane-residence-2.jpg" alt="The Choupane Residence, photo 2" loading="lazy"><span class="slot-label" aria-hidden="true">choupane-residence-2.jpg</span></button>
+          <button class="slot shot" type="button" disabled aria-label="View larger: The Choupane Residence, photo 3"><img src="assets/img/projects/choupane-residence-3.jpg" alt="The Choupane Residence, photo 3" loading="lazy"><span class="slot-label" aria-hidden="true">choupane-residence-3.jpg</span></button>
+        </div>
+      </article>
+      <article class="project" data-cat="interior" id="panvel-apartment">
+        <div class="project__meta">
+          <h2 class="p-name">Panvel Apartment Interiors</h2>
+          <p class="p-loc">Navi Mumbai</p>
+          <dl class="specs">
+            <div><dt>Type</dt><dd>Interior fit-out</dd></div>
+            <div><dt>Year</dt><dd>2024</dd></div>
+            <div><dt>Area</dt><dd>1,150 sq ft</dd></div>
+            <div><dt>Status</dt><dd><span class="status status--done">Completed</span></dd></div>
+          </dl>
+        </div>
+        <div class="project__media" data-gallery="Panvel Apartment Interiors">
+          <button class="slot shot shot--main" type="button" disabled aria-label="View larger: Panvel Apartment Interiors, photo 1"><img src="assets/img/projects/panvel-apartment-1.jpg" alt="Panvel Apartment Interiors, photo 1" loading="lazy"><span class="slot-label" aria-hidden="true">panvel-apartment-1.jpg</span></button>
+          <button class="slot shot" type="button" disabled aria-label="View larger: Panvel Apartment Interiors, photo 2"><img src="assets/img/projects/panvel-apartment-2.jpg" alt="Panvel Apartment Interiors, photo 2" loading="lazy"><span class="slot-label" aria-hidden="true">panvel-apartment-2.jpg</span></button>
+          <button class="slot shot" type="button" disabled aria-label="View larger: Panvel Apartment Interiors, photo 3"><img src="assets/img/projects/panvel-apartment-3.jpg" alt="Panvel Apartment Interiors, photo 3" loading="lazy"><span class="slot-label" aria-hidden="true">panvel-apartment-3.jpg</span></button>
+        </div>
+      </article>
+      <article class="project" data-cat="interior" id="wagle-estate-office">
+        <div class="project__meta">
+          <h2 class="p-name">Wagle Estate Office Fit-out</h2>
+          <p class="p-loc">Thane</p>
+          <dl class="specs">
+            <div><dt>Type</dt><dd>Interior fit-out</dd></div>
+            <div><dt>Year</dt><dd>2024</dd></div>
+            <div><dt>Area</dt><dd>2,000 sq ft</dd></div>
+            <div><dt>Status</dt><dd><span class="status status--done">Completed</span></dd></div>
+          </dl>
+        </div>
+        <div class="project__media" data-gallery="Wagle Estate Office Fit-out">
+          <button class="slot shot shot--main" type="button" disabled aria-label="View larger: Wagle Estate Office Fit-out, photo 1"><img src="assets/img/projects/wagle-estate-office-1.jpg" alt="Wagle Estate Office Fit-out, photo 1" loading="lazy"><span class="slot-label" aria-hidden="true">wagle-estate-office-1.jpg</span></button>
+          <button class="slot shot" type="button" disabled aria-label="View larger: Wagle Estate Office Fit-out, photo 2"><img src="assets/img/projects/wagle-estate-office-2.jpg" alt="Wagle Estate Office Fit-out, photo 2" loading="lazy"><span class="slot-label" aria-hidden="true">wagle-estate-office-2.jpg</span></button>
+          <button class="slot shot" type="button" disabled aria-label="View larger: Wagle Estate Office Fit-out, photo 3"><img src="assets/img/projects/wagle-estate-office-3.jpg" alt="Wagle Estate Office Fit-out, photo 3" loading="lazy"><span class="slot-label" aria-hidden="true">wagle-estate-office-3.jpg</span></button>
+        </div>
+      </article>
+      <article class="project" data-cat="architecture" id="community-resource-centre">
+        <div class="project__meta">
+          <h2 class="p-name">Community Resource Centre</h2>
+          <p class="p-loc">Thane Municipal Corporation</p>
+          <dl class="specs">
+            <div><dt>Type</dt><dd>Institutional</dd></div>
+            <div><dt>Year</dt><dd>2023</dd></div>
+            <div><dt>Area</dt><dd>8,600 sq ft</dd></div>
+            <div><dt>Status</dt><dd><span class="status status--building">Under construction</span></dd></div>
+          </dl>
+        </div>
+        <div class="project__media" data-gallery="Community Resource Centre">
+          <button class="slot shot shot--main" type="button" disabled aria-label="View larger: Community Resource Centre, photo 1"><img src="assets/img/projects/community-resource-centre-1.jpg" alt="Community Resource Centre, photo 1" loading="lazy"><span class="slot-label" aria-hidden="true">community-resource-centre-1.jpg</span></button>
+          <button class="slot shot" type="button" disabled aria-label="View larger: Community Resource Centre, photo 2"><img src="assets/img/projects/community-resource-centre-2.jpg" alt="Community Resource Centre, photo 2" loading="lazy"><span class="slot-label" aria-hidden="true">community-resource-centre-2.jpg</span></button>
+          <button class="slot shot" type="button" disabled aria-label="View larger: Community Resource Centre, photo 3"><img src="assets/img/projects/community-resource-centre-3.jpg" alt="Community Resource Centre, photo 3" loading="lazy"><span class="slot-label" aria-hidden="true">community-resource-centre-3.jpg</span></button>
+        </div>
+      </article>
+      <article class="project" data-cat="architecture" id="ghodbunder-showroom">
+        <div class="project__meta">
+          <h2 class="p-name">Ghodbunder Road Showroom</h2>
+          <p class="p-loc">Thane</p>
+          <dl class="specs">
+            <div><dt>Type</dt><dd>Commercial</dd></div>
+            <div><dt>Year</dt><dd>2023</dd></div>
+            <div><dt>Area</dt><dd>3,200 sq ft</dd></div>
+            <div><dt>Status</dt><dd><span class="status status--done">Completed</span></dd></div>
+          </dl>
+        </div>
+        <div class="project__media" data-gallery="Ghodbunder Road Showroom">
+          <button class="slot shot shot--main" type="button" disabled aria-label="View larger: Ghodbunder Road Showroom, photo 1"><img src="assets/img/projects/ghodbunder-showroom-1.jpg" alt="Ghodbunder Road Showroom, photo 1" loading="lazy"><span class="slot-label" aria-hidden="true">ghodbunder-showroom-1.jpg</span></button>
+          <button class="slot shot" type="button" disabled aria-label="View larger: Ghodbunder Road Showroom, photo 2"><img src="assets/img/projects/ghodbunder-showroom-2.jpg" alt="Ghodbunder Road Showroom, photo 2" loading="lazy"><span class="slot-label" aria-hidden="true">ghodbunder-showroom-2.jpg</span></button>
+          <button class="slot shot" type="button" disabled aria-label="View larger: Ghodbunder Road Showroom, photo 3"><img src="assets/img/projects/ghodbunder-showroom-3.jpg" alt="Ghodbunder Road Showroom, photo 3" loading="lazy"><span class="slot-label" aria-hidden="true">ghodbunder-showroom-3.jpg</span></button>
+        </div>
+      </article>
+      <article class="project" data-cat="concepts" id="mhada-housing-cluster">
+        <div class="project__meta">
+          <h2 class="p-name">MHADA Housing Cluster</h2>
+          <p class="p-loc">Mumbai Metropolitan Region</p>
+          <dl class="specs">
+            <div><dt>Type</dt><dd>Institutional</dd></div>
+            <div><dt>Year</dt><dd>2023</dd></div>
+            <div><dt>Area</dt><dd>&ndash;</dd></div>
+            <div><dt>Status</dt><dd><span class="status status--study">Design study</span></dd></div>
+          </dl>
+        </div>
+        <div class="project__media" data-gallery="MHADA Housing Cluster">
+          <button class="slot shot shot--main" type="button" disabled aria-label="View larger: MHADA Housing Cluster, photo 1"><img src="assets/img/projects/mhada-housing-cluster-1.jpg" alt="MHADA Housing Cluster, photo 1" loading="lazy"><span class="slot-label" aria-hidden="true">mhada-housing-cluster-1.jpg</span></button>
+          <button class="slot shot" type="button" disabled aria-label="View larger: MHADA Housing Cluster, photo 2"><img src="assets/img/projects/mhada-housing-cluster-2.jpg" alt="MHADA Housing Cluster, photo 2" loading="lazy"><span class="slot-label" aria-hidden="true">mhada-housing-cluster-2.jpg</span></button>
+          <button class="slot shot" type="button" disabled aria-label="View larger: MHADA Housing Cluster, photo 3"><img src="assets/img/projects/mhada-housing-cluster-3.jpg" alt="MHADA Housing Cluster, photo 3" loading="lazy"><span class="slot-label" aria-hidden="true">mhada-housing-cluster-3.jpg</span></button>
+        </div>
+      </article>
+      <article class="project" data-cat="architecture" id="hiranandani-bungalow">
+        <div class="project__meta">
+          <h2 class="p-name">Hiranandani Estate Bungalow</h2>
+          <p class="p-loc">Thane</p>
+          <dl class="specs">
+            <div><dt>Type</dt><dd>Residential</dd></div>
+            <div><dt>Year</dt><dd>2022</dd></div>
+            <div><dt>Area</dt><dd>4,800 sq ft</dd></div>
+            <div><dt>Status</dt><dd><span class="status status--done">Completed</span></dd></div>
+          </dl>
+        </div>
+        <div class="project__media" data-gallery="Hiranandani Estate Bungalow">
+          <button class="slot shot shot--main" type="button" disabled aria-label="View larger: Hiranandani Estate Bungalow, photo 1"><img src="assets/img/projects/hiranandani-bungalow-1.jpg" alt="Hiranandani Estate Bungalow, photo 1" loading="lazy"><span class="slot-label" aria-hidden="true">hiranandani-bungalow-1.jpg</span></button>
+          <button class="slot shot" type="button" disabled aria-label="View larger: Hiranandani Estate Bungalow, photo 2"><img src="assets/img/projects/hiranandani-bungalow-2.jpg" alt="Hiranandani Estate Bungalow, photo 2" loading="lazy"><span class="slot-label" aria-hidden="true">hiranandani-bungalow-2.jpg</span></button>
+          <button class="slot shot" type="button" disabled aria-label="View larger: Hiranandani Estate Bungalow, photo 3"><img src="assets/img/projects/hiranandani-bungalow-3.jpg" alt="Hiranandani Estate Bungalow, photo 3" loading="lazy"><span class="slot-label" aria-hidden="true">hiranandani-bungalow-3.jpg</span></button>
+        </div>
+      </article>
+      <article class="project" data-cat="architecture" id="kalyan-retail-complex">
+        <div class="project__meta">
+          <h2 class="p-name">Kalyan Retail Complex</h2>
+          <p class="p-loc">Kalyan</p>
+          <dl class="specs">
+            <div><dt>Type</dt><dd>Commercial</dd></div>
+            <div><dt>Year</dt><dd>2022</dd></div>
+            <div><dt>Area</dt><dd>12,400 sq ft</dd></div>
+            <div><dt>Status</dt><dd><span class="status status--done">Completed</span></dd></div>
+          </dl>
+        </div>
+        <div class="project__media" data-gallery="Kalyan Retail Complex">
+          <button class="slot shot shot--main" type="button" disabled aria-label="View larger: Kalyan Retail Complex, photo 1"><img src="assets/img/projects/kalyan-retail-complex-1.jpg" alt="Kalyan Retail Complex, photo 1" loading="lazy"><span class="slot-label" aria-hidden="true">kalyan-retail-complex-1.jpg</span></button>
+          <button class="slot shot" type="button" disabled aria-label="View larger: Kalyan Retail Complex, photo 2"><img src="assets/img/projects/kalyan-retail-complex-2.jpg" alt="Kalyan Retail Complex, photo 2" loading="lazy"><span class="slot-label" aria-hidden="true">kalyan-retail-complex-2.jpg</span></button>
+          <button class="slot shot" type="button" disabled aria-label="View larger: Kalyan Retail Complex, photo 3"><img src="assets/img/projects/kalyan-retail-complex-3.jpg" alt="Kalyan Retail Complex, photo 3" loading="lazy"><span class="slot-label" aria-hidden="true">kalyan-retail-complex-3.jpg</span></button>
+        </div>
+      </article>
+      <article class="project" data-cat="architecture" id="ghodbunder-weekend-home">
+        <div class="project__meta">
+          <h2 class="p-name">Ghodbunder Weekend Home</h2>
+          <p class="p-loc">Thane</p>
+          <dl class="specs">
+            <div><dt>Type</dt><dd>Residential</dd></div>
+            <div><dt>Year</dt><dd>2021</dd></div>
+            <div><dt>Area</dt><dd>1,900 sq ft</dd></div>
+            <div><dt>Status</dt><dd><span class="status status--done">Completed</span></dd></div>
+          </dl>
+        </div>
+        <div class="project__media" data-gallery="Ghodbunder Weekend Home">
+          <button class="slot shot shot--main" type="button" disabled aria-label="View larger: Ghodbunder Weekend Home, photo 1"><img src="assets/img/projects/ghodbunder-weekend-home-1.jpg" alt="Ghodbunder Weekend Home, photo 1" loading="lazy"><span class="slot-label" aria-hidden="true">ghodbunder-weekend-home-1.jpg</span></button>
+          <button class="slot shot" type="button" disabled aria-label="View larger: Ghodbunder Weekend Home, photo 2"><img src="assets/img/projects/ghodbunder-weekend-home-2.jpg" alt="Ghodbunder Weekend Home, photo 2" loading="lazy"><span class="slot-label" aria-hidden="true">ghodbunder-weekend-home-2.jpg</span></button>
+          <button class="slot shot" type="button" disabled aria-label="View larger: Ghodbunder Weekend Home, photo 3"><img src="assets/img/projects/ghodbunder-weekend-home-3.jpg" alt="Ghodbunder Weekend Home, photo 3" loading="lazy"><span class="slot-label" aria-hidden="true">ghodbunder-weekend-home-3.jpg</span></button>
+        </div>
+      </article>
+    </div>
     <div class="empty" id="projects-empty" hidden>
       <h3>No projects in this category yet</h3>
       <p>Choose another category above, or <a href="contact.html">tell us about your project</a>.</p>
@@ -155,6 +241,21 @@
 </section>
 
 </main>
+
+<dialog class="viewer" id="viewer" aria-label="Photo viewer">
+  <div class="viewer__bar">
+    <p class="viewer__caption" id="viewer-caption"></p>
+    <button class="viewer__btn" type="button" data-viewer="close">Close</button>
+  </div>
+  <figure class="viewer__stage">
+    <img id="viewer-img" alt="">
+  </figure>
+  <div class="viewer__nav">
+    <button class="viewer__btn" type="button" data-viewer="prev">Previous</button>
+    <span class="viewer__count" id="viewer-count"></span>
+    <button class="viewer__btn" type="button" data-viewer="next">Next</button>
+  </div>
+</dialog>
 
 <footer class="site-footer">
   <div class="wrap">
@@ -202,6 +303,6 @@
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=2"></script>
+<script src="assets/js/site.js?v=3"></script>
 </body>
 </html>

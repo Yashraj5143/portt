@@ -27,14 +27,79 @@ if (toggle && nav) {
   window.matchMedia('(min-width: 761px)').addEventListener('change', () => setOpen(false));
 }
 
+/* ---------- photo slots ----------
+   Each slot names the file it expects. If the file is there the photo
+   fades in and (for project photos) becomes clickable; if not, the
+   crossed placeholder box with the file name stays. */
+document.querySelectorAll('.slot img').forEach((img) => {
+  const slot = img.closest('.slot');
+  const ok = () => {
+    slot.classList.add('is-loaded');
+    if (slot.tagName === 'BUTTON') slot.disabled = false;
+  };
+  const missing = () => slot.classList.add('is-missing');
+  if (img.complete && img.currentSrc) {
+    if (img.naturalWidth) ok(); else missing();
+  } else {
+    img.addEventListener('load', ok, { once: true });
+    img.addEventListener('error', missing, { once: true });
+  }
+});
+
+/* ---------- photo viewer (projects.html) ---------- */
+const viewer = document.querySelector('#viewer');
+if (viewer && typeof viewer.showModal === 'function') {
+  const vImg = viewer.querySelector('#viewer-img');
+  const vCap = viewer.querySelector('#viewer-caption');
+  const vCount = viewer.querySelector('#viewer-count');
+  const prev = viewer.querySelector('[data-viewer="prev"]');
+  const next = viewer.querySelector('[data-viewer="next"]');
+  let photos = [];
+  let index = 0;
+  let opener = null;
+
+  const show = (i) => {
+    index = (i + photos.length) % photos.length;
+    const img = photos[index];
+    vImg.src = img.currentSrc || img.src;
+    vImg.alt = img.alt;
+    vCount.textContent = `${index + 1} of ${photos.length}`;
+    prev.disabled = next.disabled = photos.length < 2;
+  };
+
+  document.querySelectorAll('.project__media').forEach((media) => {
+    media.addEventListener('click', (e) => {
+      const shot = e.target.closest('button.slot');
+      if (!shot || shot.disabled) return;
+      photos = [...media.querySelectorAll('.slot.is-loaded img')];
+      vCap.textContent = media.dataset.gallery || '';
+      opener = shot;
+      show(photos.indexOf(shot.querySelector('img')));
+      viewer.showModal();
+    });
+  });
+
+  prev.addEventListener('click', () => show(index - 1));
+  next.addEventListener('click', () => show(index + 1));
+  viewer.querySelector('[data-viewer="close"]').addEventListener('click', () => viewer.close());
+  viewer.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(index - 1);
+    if (e.key === 'ArrowRight') show(index + 1);
+  });
+  // a click on the dark area around the photo closes the viewer
+  viewer.addEventListener('click', (e) => {
+    if (e.target === viewer || e.target.classList.contains('viewer__stage')) viewer.close();
+  });
+  viewer.addEventListener('close', () => { if (opener) opener.focus(); });
+}
+
 /* ---------- project filters (projects.html) ---------- */
 const filterButtons = document.querySelectorAll('.filter');
 if (filterButtons.length) {
-  const rows = document.querySelectorAll('.projects tbody tr');
-  const table = document.querySelector('.projects');
+  const rows = document.querySelectorAll('.project');
   const empty = document.querySelector('#projects-empty');
 
-  // counts come from the rows themselves, so adding a project needs no other edit
+  // counts come from the cards themselves, so adding a project needs no other edit
   filterButtons.forEach((b) => {
     const f = b.dataset.filter;
     const n = f === 'all' ? rows.length : [...rows].filter((r) => r.dataset.cat === f).length;
@@ -50,7 +115,6 @@ if (filterButtons.length) {
       if (match) shown++;
     });
     if (empty) empty.hidden = shown > 0;
-    if (table) table.hidden = shown === 0;
     filterButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
     if (updateUrl) {
       const url = filter === 'all' ? location.pathname : `${location.pathname}?filter=${filter}`;
