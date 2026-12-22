@@ -8,6 +8,92 @@ if (header) {
   window.addEventListener('scroll', onScroll, { passive: true });
 }
 
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- scroll: progress line, photo band and hero depth ----------
+   One rAF-throttled scroll handler drives everything that follows the
+   scroll position, so it stays smooth on phones. */
+const progress = document.querySelector('.progress');
+const band = document.querySelector('.photo-band');
+const bandImg = band && band.querySelector('img');
+const hero = document.querySelector('.hero');
+const layers = hero ? [...hero.querySelectorAll('.layer')] : [];
+let pointer = { x: 0, y: 0 };
+let ticking = false;
+
+const setLayers = (scrollLift) => {
+  layers.forEach((l) => {
+    const d = Number(l.dataset.depth || 0);
+    const x = pointer.x * d;
+    const y = pointer.y * d - scrollLift * d * 0.06;
+    l.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+  });
+};
+
+const onFrame = () => {
+  ticking = false;
+  const y = window.scrollY;
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  if (progress) progress.style.setProperty('--p', max > 0 ? (y / max).toFixed(4) : 0);
+  if (reduceMotion) return;
+  if (bandImg) {
+    const r = band.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < window.innerHeight) {
+      // image is 118% of the band's height; drift it through the spare 18%
+      const t = (r.top + r.height) / (window.innerHeight + r.height); // 1 -> 0 as it passes
+      bandImg.style.setProperty('--shift', `${(-(1 - t) * r.height * 0.18).toFixed(1)}px`);
+    }
+  }
+  if (layers.length && y < window.innerHeight) setLayers(y);
+};
+const requestFrame = () => { if (!ticking) { ticking = true; requestAnimationFrame(onFrame); } };
+window.addEventListener('scroll', requestFrame, { passive: true });
+window.addEventListener('resize', requestFrame);
+requestFrame();
+
+// the hero drawing leans toward the pointer: annotations move most,
+// the mark a little, the dimension line least
+if (hero && layers.length && !reduceMotion && window.matchMedia('(hover: hover)').matches) {
+  hero.addEventListener('pointermove', (e) => {
+    const r = hero.getBoundingClientRect();
+    pointer = { x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 };
+    setLayers(window.scrollY);
+  });
+  hero.addEventListener('pointerleave', () => { pointer = { x: 0, y: 0 }; setLayers(window.scrollY); });
+}
+
+/* ---------- stages: tabs along the dimension line ---------- */
+const stageTabs = [...document.querySelectorAll('.stage[role="tab"]')];
+if (stageTabs.length) {
+  const list = stageTabs[0].closest('.stages');
+  const select = (i, focus) => {
+    stageTabs.forEach((t, j) => {
+      const on = i === j;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(t.getAttribute('aria-controls'));
+      if (on && panel.hidden) {
+        panel.hidden = false;
+        panel.classList.remove('is-entering'); void panel.offsetWidth; panel.classList.add('is-entering');
+      } else if (!on) panel.hidden = true;
+    });
+    // fill the line to the middle of the chosen stage's column
+    list.style.setProperty('--progress', `${((i + 0.5) / stageTabs.length) * 100}%`);
+    if (focus) stageTabs[i].focus();
+  };
+  stageTabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(i));
+    t.addEventListener('keydown', (e) => {
+      const n = stageTabs.length;
+      if (e.key === 'ArrowRight') { e.preventDefault(); select((i + 1) % n, true); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); select((i - 1 + n) % n, true); }
+      if (e.key === 'Home') { e.preventDefault(); select(0, true); }
+      if (e.key === 'End') { e.preventDefault(); select(n - 1, true); }
+    });
+  });
+  select(0);
+}
+
 /* ---------- mobile menu ---------- */
 const toggle = document.querySelector('.nav-toggle');
 const nav = document.querySelector('#site-nav');
@@ -46,6 +132,31 @@ document.querySelectorAll('.slot img').forEach((img) => {
   }
 });
 
+/* ---------- project hover previews ----------
+   Hovering a small photo shows it in the large frame; leaving the card
+   puts the first photo back. */
+if (window.matchMedia('(hover: hover)').matches) {
+  document.querySelectorAll('.project__media').forEach((media) => {
+    const mainImg = media.querySelector('.shot--main img');
+    if (!mainImg) return;
+    const original = mainImg.getAttribute('src');
+    mainImg.dataset.original = original; // the viewer always opens the real first photo
+    const swap = (src) => {
+      if (mainImg.getAttribute('src') === src) return;
+      mainImg.src = src;
+      mainImg.classList.remove('is-preview'); void mainImg.offsetWidth; mainImg.classList.add('is-preview');
+    };
+    media.querySelectorAll('.shot:not(.shot--main)').forEach((shot) => {
+      shot.addEventListener('pointerenter', () => {
+        if (shot.classList.contains('is-loaded') && media.querySelector('.shot--main').classList.contains('is-loaded')) {
+          swap(shot.querySelector('img').getAttribute('src'));
+        }
+      });
+    });
+    media.addEventListener('pointerleave', () => swap(original));
+  });
+}
+
 /* ---------- photo viewer (projects.html) ---------- */
 const viewer = document.querySelector('#viewer');
 if (viewer && typeof viewer.showModal === 'function') {
@@ -61,7 +172,7 @@ if (viewer && typeof viewer.showModal === 'function') {
   const show = (i) => {
     index = (i + photos.length) % photos.length;
     const img = photos[index];
-    vImg.src = img.currentSrc || img.src;
+    vImg.src = img.dataset.original || img.currentSrc || img.src;
     vImg.alt = img.alt;
     vCount.textContent = `${index + 1} of ${photos.length}`;
     prev.disabled = next.disabled = photos.length < 2;
@@ -122,7 +233,15 @@ if (filterButtons.length) {
     }
   };
 
-  filterButtons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter, true)));
+  // cards glide to their new places when the filter changes, where the
+  // browser supports view transitions
+  rows.forEach((r) => { r.style.viewTransitionName = `project-${r.id}`; });
+  const applySmooth = (filter) => {
+    if (document.startViewTransition && !reduceMotion) {
+      document.startViewTransition(() => apply(filter, true));
+    } else apply(filter, true);
+  };
+  filterButtons.forEach((b) => b.addEventListener('click', () => applySmooth(b.dataset.filter)));
   const requested = new URLSearchParams(location.search).get('filter');
   const valid = [...filterButtons].some((b) => b.dataset.filter === requested);
   apply(valid ? requested : 'all', false);
