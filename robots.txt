@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yashraj5143.github.io/portt/sitemap.xml
