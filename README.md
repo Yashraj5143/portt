@@ -20,7 +20,7 @@ Styles are in `assets/css/site.css`, behaviour in `assets/js/site.js`, fonts in 
 The site is set like an architect's drawing set.
 
 - **Colours:** paper `#F3F4F1`, ink `#16202B`, blueprint blue `#1D4E73` (the same blue and ink as the logo mark).
-- **Type:** Archivo, semi-expanded, for headings and labels. Source Serif 4 for body text. The ARTHANISA wordmark keeps its Absans logo cut.
+- **Type:** Poppins (400, 500, 600) for everything. Source Serif 4 italic only for the Sanskrit words, the hero annotations and the quote. The ARTHANISA wordmark keeps its Absans logo cut. Poppins is under the SIL Open Font License (`assets/fonts/Poppins-OFL.txt`).
 - **Hero:** the logo mark drawn as an elevation, annotated with what the name means (*Arth*, meaningful; *Nisa*, home). It draws itself once on load, and stays still for visitors who ask for reduced motion.
 - **Footer:** a drawing title block on every page; the "Sheet" cell names the current page.
 
